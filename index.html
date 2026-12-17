@@ -45,6 +45,55 @@
     .nav-btn { background: #262a34; border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
     .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .nav-date { font-size: 14px; font-weight: 600; }
+        /* สไตล์ปุ่มเลือกวันที่และป๊อปอัปปฏิทิน */
+    .cal-wrapper { position: relative; }
+    .cal-trigger {
+      width: 100%; background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .cal-trigger-left { display: flex; align-items: center; gap: 8px; }
+    .cal-popup {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px);
+      width: 340px; max-width: 92vw; background: #1e222b;
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); z-index: 999;
+    }
+    .cal-popup.open { display: block; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .cal-nav {
+      background: #282d39; border: 1px solid var(--border); color: var(--text);
+      width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: bold;
+    }
+    .cal-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+    .cal-title { font-size: 15px; font-weight: 600; }
+    .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+    .cal-weekdays { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .cal-weekdays span:nth-child(6), .cal-weekdays span:nth-child(7) { color: var(--orange); }
+    .cal-cell {
+      min-height: 46px; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start; padding-top: 2px; cursor: pointer;
+    }
+    .cal-cell.empty { cursor: default; }
+    .cal-num {
+      width: 30px; height: 30px; line-height: 30px; border-radius: 50%;
+      font-size: 13px; font-weight: 600; transition: 0.15s;
+    }
+    .cal-cell:not(.empty):hover .cal-num { background: #2d3342; }
+    .cal-cell.selected .cal-num { background: #bae6fd; color: #0f172a; }
+    .cal-lunar { display: flex; flex-direction: column; align-items: center; margin-top: 2px; line-height: 1.1; }
+    .cal-lunar span { font-size: 8.5px; color: var(--muted); white-space: nowrap; }
+    .moon-icon { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-bottom: 1px; }
+    .moon-new { background: #cbd5e1; }
+    .moon-fq { background: linear-gradient(90deg, #475569 50%, #facc15 50%); }
+    .moon-full { background: #facc15; }
+    .moon-lq { background: linear-gradient(90deg, #facc15 50%, #475569 50%); }
+    .cal-legend {
+      display: flex; justify-content: space-between; border-top: 1px solid var(--border);
+      margin-top: 10px; padding-top: 10px; font-size: 10.5px; color: var(--muted);
+    }
+    .cal-legend div { display: flex; align-items: center; gap: 4px; }
   </style>
 </head>
 <body>
@@ -80,9 +129,38 @@
       <label>เดือน (พ.ศ. 2570)</label>
       <select id="monthSelect" onchange="onMonthChange()"></select>
     </div>
-    <div class="control-group" style="grid-column: span 2;">
+      <div class="control-group" style="grid-column: span 2;">
       <label>วันที่</label>
-      <select id="daySelect" onchange="render()"></select>
+      <select id="daySelect" onchange="render()" style="display:none;"></select>
+      <div class="cal-wrapper" id="calWrapper">
+        <button type="button" class="cal-trigger" onclick="toggleCalendar(event)">
+          <span class="cal-trigger-left">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="calTriggerText">วันศุกร์ที่ 1 มกราคม 2570</span>
+          </span>
+          <span id="calArrow">⌄</span>
+        </button>
+
+        <div class="cal-popup" id="calPopup" onclick="event.stopPropagation()">
+          <div class="cal-header">
+            <button type="button" class="cal-nav" id="calPrevM" onclick="stepCalMonth(-1)">&lt;</button>
+            <div class="cal-title" id="calMonthTitle">มกราคม 2570 (ค.ศ. 2027)</div>
+            <button type="button" class="cal-nav" id="calNextM" onclick="stepCalMonth(1)">&gt;</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>จ.</span><span>อ.</span><span>พ.</span><span>พฤ.</span><span>ศ.</span><span>ส.</span><span>อา.</span>
+          </div>
+          <div class="cal-days" id="calDaysGrid"></div>
+          <div class="cal-legend">
+            <div><i class="moon-icon moon-new"></i>จันทร์ดับ</div>
+            <div><i class="moon-icon moon-fq"></i>ขึ้น 8 ค่ำ</div>
+            <div><i class="moon-icon moon-full"></i>จันทร์เพ็ญ</div>
+            <div><i class="moon-icon moon-lq"></i>แรม 8 ค่ำ</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -676,6 +754,114 @@ function drawChart(values, maxIdx, minIdx) {
 }
 
 init();
+  // ข้อมูลดิถีจันทร์ ปี พ.ศ. 2570 (เวลาประเทศไทย UTC+7)
+const lunar2027 = {
+  1: { 8:['new','จันทร์ดับ'], 16:['fq','ขึ้น 8 ค่ำ'], 22:['full','จันทร์เพ็ญ'], 29:['lq','แรม 8 ค่ำ'] },
+  2: { 6:['new','จันทร์ดับ'], 14:['fq','ขึ้น 8 ค่ำ'], 21:['full','จันทร์เพ็ญ'], 28:['lq','แรม 8 ค่ำ'] },
+  3: { 8:['new','จันทร์ดับ'], 15:['fq','ขึ้น 8 ค่ำ'], 22:['full','จันทร์เพ็ญ'], 30:['lq','แรม 8 ค่ำ'] },
+  4: { 7:['new','จันทร์ดับ'], 14:['fq','ขึ้น 8 ค่ำ'], 21:['full','จันทร์เพ็ญ'], 29:['lq','แรม 8 ค่ำ'] },
+  5: { 6:['new','จันทร์ดับ'], 13:['fq','ขึ้น 8 ค่ำ'], 20:['full','จันทร์เพ็ญ'], 28:['lq','แรม 8 ค่ำ'] },
+  6: { 5:['new','จันทร์ดับ'], 11:['fq','ขึ้น 8 ค่ำ'], 19:['full','จันทร์เพ็ญ'], 27:['lq','แรม 8 ค่ำ'] },
+  7: { 4:['new','จันทร์ดับ'], 11:['fq','ขึ้น 8 ค่ำ'], 18:['full','จันทร์เพ็ญ'], 26:['lq','แรม 8 ค่ำ'] },
+  8: { 2:['new','จันทร์ดับ'], 9:['fq','ขึ้น 8 ค่ำ'], 17:['full','จันทร์เพ็ญ'], 25:['lq','แรม 8 ค่ำ'] },
+  9: { 1:['new','จันทร์ดับ'], 8:['fq','ขึ้น 8 ค่ำ'], 16:['full','จันทร์เพ็ญ'], 23:['lq','แรม 8 ค่ำ'], 30:['new','จันทร์ดับ'] },
+  10:{ 7:['fq','ขึ้น 8 ค่ำ'], 15:['full','จันทร์เพ็ญ'], 23:['lq','แรม 8 ค่ำ'], 29:['new','จันทร์ดับ'] },
+  11:{ 6:['fq','ขึ้น 8 ค่ำ'], 14:['full','จันทร์เพ็ญ'], 21:['lq','แรม 8 ค่ำ'], 28:['new','จันทร์ดับ'] },
+  12:{ 6:['fq','ขึ้น 8 ค่ำ'], 13:['full','จันทร์เพ็ญ'], 20:['lq','แรม 8 ค่ำ'], 28:['new','จันทร์ดับ'] }
+};
+
+const thMonthsFull = ["","มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+let calViewMonth = 1;
+
+function toggleCalendar(e) {
+  e.stopPropagation();
+  const popup = document.getElementById('calPopup');
+  const isOpen = popup.classList.toggle('open');
+  document.getElementById('calArrow').textContent = isOpen ? '⌃' : '⌄';
+  if (isOpen) {
+    calViewMonth = parseInt(document.getElementById('monthSelect').value, 10) || 1;
+    buildCalendarGrid(calViewMonth);
+  }
+}
+
+document.addEventListener('click', () => {
+  const popup = document.getElementById('calPopup');
+  if (popup) {
+    popup.classList.remove('open');
+    document.getElementById('calArrow').textContent = '⌄';
+  }
+});
+
+function stepCalMonth(delta) {
+  const next = calViewMonth + delta;
+  if (next >= 1 && next <= 12) {
+    calViewMonth = next;
+    buildCalendarGrid(calViewMonth);
+  }
+}
+
+function buildCalendarGrid(m) {
+  document.getElementById('calMonthTitle').textContent = `${thMonthsFull[m]} 2570 (ค.ศ. 2027)`;
+  document.getElementById('calPrevM').disabled = (m <= 1);
+  document.getElementById('calNextM').disabled = (m >= 12);
+
+  const grid = document.getElementById('calDaysGrid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(2027, m - 1, 1).getDay(); // 0=อา, 1=จ ... 6=ส
+  const offset = (firstDay === 0) ? 6 : firstDay - 1; // ปรับให้เริ่มวันจันทร์ (จ.=0)
+  const daysInMonth = new Date(2027, m, 0).getDate();
+
+  const activeM = parseInt(document.getElementById('monthSelect').value, 10);
+  const daySel = document.getElementById('daySelect');
+  const isZeroIdx = daySel.options.length > 0 && daySel.options[0].value === '0';
+  const activeD = parseInt(daySel.value, 10) + (isZeroIdx ? 1 : 0);
+
+  for (let i = 0; i < offset; i++) {
+    grid.insertAdjacentHTML('beforeend', '<div class="cal-cell empty"></div>');
+  }
+
+  const mLunar = lunar2027[m] || {};
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isSelected = (m === activeM && d === activeD);
+    const lunar = mLunar[d];
+    const lunarHtml = lunar
+      ? `<div class="cal-lunar"><i class="moon-icon moon-${lunar[0]}"></i><span>${lunar[1]}</span></div>`
+      : '';
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell' + (isSelected ? ' selected' : '');
+    cell.innerHTML = `<div class="cal-num">${d}</div>${lunarHtml}`;
+    cell.onclick = () => selectCalendarDate(m, d);
+    grid.appendChild(cell);
+  }
+}
+
+function selectCalendarDate(m, d) {
+  const mSel = document.getElementById('monthSelect');
+  const dSel = document.getElementById('daySelect');
+  if (parseInt(mSel.value, 10) !== m) {
+    mSel.value = String(m);
+    if (typeof onMonthChange === 'function') onMonthChange();
+  }
+  const isZeroIdx = dSel.options.length > 0 && dSel.options[0].value === '0';
+  dSel.value = String(isZeroIdx ? d - 1 : d);
+  if (typeof render === 'function') render();
+
+  document.getElementById('calPopup').classList.remove('open');
+  document.getElementById('calArrow').textContent = '⌄';
+}
+
+// ซิงก์ข้อความบนปุ่มปฏิทินทุกครั้งที่มีการเปลี่ยนวัน
+const _origRender = window.render;
+window.render = function() {
+  if (typeof _origRender === 'function') _origRender.apply(this, arguments);
+  const bottomText = document.getElementById('bottomDate')?.textContent;
+  if (bottomText) document.getElementById('calTriggerText').textContent = bottomText;
+};
+window.addEventListener('DOMContentLoaded', () => {
+  const bottomText = document.getElementById('bottomDate')?.textContent;
+  if (bottomText) document.getElementById('calTriggerText').textContent = bottomText;
+});
 </script>
 </body>
 </html>
