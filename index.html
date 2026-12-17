@@ -94,6 +94,20 @@
       margin-top: 10px; padding-top: 10px; font-size: 10.5px; color: var(--muted);
     }
     .cal-legend div { display: flex; align-items: center; gap: 4px; }
+        /* ปรับระยะห่างและตีกรอบวันข้างขึ้น-ข้างแรมให้ดูง่ายขึ้น */
+    .cal-days { row-gap: 6px; column-gap: 2px; }
+    .cal-cell {
+      border-radius: 10px;
+      padding: 4px 1px;
+      border: 1px solid transparent;
+    }
+    .cal-cell.has-lunar {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    .cal-cell.has-lunar.lunar-new {
+      border-color: rgba(203, 213, 225, 0.35);
+    }
   </style>
 </head>
 <body>
@@ -829,7 +843,9 @@ function buildCalendarGrid(m) {
       ? `<div class="cal-lunar"><i class="moon-icon moon-${lunar[0]}"></i><span>${lunar[1]}</span></div>`
       : '';
     const cell = document.createElement('div');
-    cell.className = 'cal-cell' + (isSelected ? ' selected' : '');
+    cell.className = 'cal-cell' +
+  (isSelected ? ' selected' : '') +
+  (lunar ? ' has-lunar lunar-' + lunar[0] : '');
     cell.innerHTML = `<div class="cal-num">${d}</div>${lunarHtml}`;
     cell.onclick = () => selectCalendarDate(m, d);
     grid.appendChild(cell);
