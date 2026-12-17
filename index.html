@@ -772,7 +772,7 @@ function drawChart(values, maxIdx, minIdx) {
           display: c => c.dataIndex === maxIdx || c.dataIndex === minIdx,
           align: c => c.dataIndex === maxIdx ? 'top' : 'bottom',
           offset: 8,
-          backgroundColor: 'rgba(19, 21, 26, 0.9)',
+          backgroundColor: 'transparent',
           borderColor: c => c.dataIndex === maxIdx ? '#38bdf8' : '#fb923c',
           borderWidth: 1,
           borderRadius: 6,
