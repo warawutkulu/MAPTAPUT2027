@@ -108,6 +108,26 @@
     .cal-cell.has-lunar.lunar-new {
       border-color: rgba(203, 213, 225, 0.35);
     }
+        /* สไตล์ป๊อปอัปตารางเลือกเดือน 4x3 */
+    .month-popup {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px);
+      width: 280px; max-width: 90vw; background: #1e222b;
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); z-index: 999;
+    }
+    .month-popup.open { display: block; }
+    .month-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .month-cell {
+      background: #262b36; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 4px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      text-align: center; cursor: pointer; transition: 0.15s;
+    }
+    .month-cell:hover { background: #313746; }
+    .month-cell.selected {
+      background: #bae6fd; color: #0f172a; border-color: #bae6fd;
+    }
   </style>
 </head>
 <body>
@@ -139,9 +159,21 @@
         <button class="toggle-btn" id="btnMSL" onclick="setDatum('MSL')">M.S.L.</button>
       </div>
     </div>
-    <div class="control-group">
+        <div class="control-group">
       <label>เดือน</label>
-      <select id="monthSelect" onchange="onMonthChange()"></select>
+      <select id="monthSelect" onchange="onMonthChange()" style="display:none;"></select>
+      <div class="cal-wrapper" id="monthWrapper">
+        <button type="button" class="cal-trigger" onclick="toggleMonthPopup(event)">
+          <span class="cal-trigger-left">
+            <span id="monthTriggerText">ม.ค.</span>
+          </span>
+          <span id="monthArrow">⌄</span>
+        </button>
+
+        <div class="month-popup" id="monthPopup" onclick="event.stopPropagation()">
+          <div class="month-grid" id="monthGrid"></div>
+        </div>
+      </div>
     </div>
       <div class="control-group" style="grid-column: span 2;">
       <label>วันที่</label>
@@ -878,6 +910,76 @@ window.addEventListener('DOMContentLoaded', () => {
   const bottomText = document.getElementById('bottomDate')?.textContent;
   if (bottomText) document.getElementById('calTriggerText').textContent = bottomText;
 });
+  const thMonthsShort = ["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+
+function toggleMonthPopup(e) {
+  e.stopPropagation();
+  // ปิดป๊อปอัปปฏิทินถ้าเปิดค้างอยู่
+  const calPop = document.getElementById('calPopup');
+  if (calPop) { calPop.classList.remove('open'); document.getElementById('calArrow').textContent = '⌄'; }
+
+  const popup = document.getElementById('monthPopup');
+  const isOpen = popup.classList.toggle('open');
+  document.getElementById('monthArrow').textContent = isOpen ? '⌃' : '⌄';
+  if (isOpen) buildMonthGrid();
+}
+
+function buildMonthGrid() {
+  const grid = document.getElementById('monthGrid');
+  grid.innerHTML = '';
+  const activeM = parseInt(document.getElementById('monthSelect').value, 10) || 1;
+
+  for (let m = 1; m <= 12; m++) {
+    const cell = document.createElement('div');
+    cell.className = 'month-cell' + (m === activeM ? ' selected' : '');
+    cell.textContent = thMonthsShort[m];
+    cell.onclick = () => {
+      const mSel = document.getElementById('monthSelect');
+      mSel.value = String(m);
+      if (typeof onMonthChange === 'function') onMonthChange();
+      popupCloseAll();
+    };
+    grid.appendChild(cell);
+  }
+}
+
+function popupCloseAll() {
+  const mPop = document.getElementById('monthPopup');
+  if (mPop) { mPop.classList.remove('open'); document.getElementById('monthArrow').textContent = '⌄'; }
+  const cPop = document.getElementById('calPopup');
+  if (cPop) { cPop.classList.remove('open'); document.getElementById('calArrow').textContent = '⌄'; }
+}
+
+document.addEventListener('click', popupCloseAll);
+
+// ปรับให้ปุ่มเลือกเดือน ปุ่มวันที่ แถบล่าง และหัวปฏิทินไม่แสดงปี
+const _origRenderMonth = window.render;
+window.render = function() {
+  if (typeof _origRenderMonth === 'function') _origRenderMonth.apply(this, arguments);
+  const m = parseInt(document.getElementById('monthSelect')?.value, 10) || 1;
+  const mText = document.getElementById('monthTriggerText');
+  if (mText) mText.textContent = thMonthsShort[m];
+
+  const bottomEl = document.getElementById('bottomDate');
+  if (bottomEl) {
+    const cleanDate = bottomEl.textContent.replace(/\s*2570/g, '').trim();
+    bottomEl.textContent = cleanDate;
+    const calText = document.getElementById('calTriggerText');
+    if (calText) calText.textContent = cleanDate;
+  }
+};
+
+// ปรับหัวปฏิทินให้เหลือแค่ชื่อเดือน (ไม่มีปี)
+const _origBuildCal = window.buildCalendarGrid;
+if (typeof _origBuildCal === 'function') {
+  window.buildCalendarGrid = function(m) {
+    _origBuildCal.apply(this, arguments);
+    const titleEl = document.getElementById('calMonthTitle');
+    if (titleEl && typeof thMonthsFull !== 'undefined') {
+      titleEl.textContent = thMonthsFull[m];
+    }
+  };
+}
 </script>
 </body>
 </html>
