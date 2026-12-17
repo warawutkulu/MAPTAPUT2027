@@ -738,8 +738,8 @@ function drawChart(values, maxIdx, minIdx) {
   const ctx = document.getElementById('tideChart').getContext('2d');
   if (chart) chart.destroy();
 
-  const pointColors = values.map((_, i) => i === maxIdx ? '#38bdf8' : (i === minIdx ? '#fb923c' : 'transparent'));
-  const pointRadii = values.map((_, i) => (i === maxIdx || i === minIdx) ? 5 : 0);
+  const pointColors = values.map((_, i) => i === maxIdx ? '#38bdf8' : (i === minIdx ? '#fb923c' : '#94a3b8'));
+  const pointRadii = values.map((_, i) => (i === maxIdx || i === minIdx) ? 5 : 4);
 
   Chart.register(ChartDataLabels);
   chart = new Chart(ctx, {
@@ -754,13 +754,18 @@ function drawChart(values, maxIdx, minIdx) {
         pointBackgroundColor: pointColors,
         pointBorderColor: pointColors,
         pointRadius: pointRadii,
-        pointHoverRadius: 6
+        pointHoverRadius: 6,
+        pointHitRadius: 15
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       layout: { padding: { top: 36, bottom: 24, left: 8, right: 16 } },
+         interaction: {
+     mode: 'nearest',
+     intersect: true
+   },
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -769,7 +774,7 @@ function drawChart(values, maxIdx, minIdx) {
           }
         },
         datalabels: {
-          display: c => c.dataIndex === maxIdx || c.dataIndex === minIdx,
+          display: false,
           align: c => c.dataIndex === maxIdx ? 'top' : 'bottom',
           offset: 8,
           backgroundColor: 'transparent',
