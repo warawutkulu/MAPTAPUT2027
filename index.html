@@ -111,12 +111,29 @@
     .cal-cell.has-lunar.lunar-new {
       border-color: rgba(203, 213, 225, 0.35);
     }
-        /* สไตล์ป๊อปอัปตารางเลือกเดือน 4x3 */
+            /* สไตล์ป๊อปอัปตารางเลือกเดือน 4x3 (ซ้อนทับบนปฏิทิน) */
+    .cal-title-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .cal-title-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
     .month-popup {
-      display: none; position: absolute; right: 0; top: calc(100% + 8px);
-      width: 280px; max-width: 90vw; background: #1e222b;
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); z-index: 999;
+      display: none; position: absolute; left: 50%; top: 54px;
+      transform: translateX(-50%);
+      width: 90%; max-width: 290px; background: #1e222b;
+      border: 1px solid #3b4252; border-radius: 14px;
+      padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.75); z-index: 1005;
     }
     .month-popup.open { display: block; }
     .month-grid {
@@ -161,7 +178,7 @@
     </div>
   </div>
 
-  <div class="controls-grid">
+    <div class="controls-grid">
     <div class="control-group">
       <label>ระดับน้ำทำนายอ้างอิงจาก</label>
       <div class="toggle-box">
@@ -169,23 +186,19 @@
         <button class="toggle-btn" id="btnMSL" onclick="setDatum('MSL')">M.S.L.</button>
       </div>
     </div>
-        <div class="control-group">
+    <div class="control-group">
       <label>เดือน</label>
       <select id="monthSelect" onchange="onMonthChange()" style="display:none;"></select>
-      <div class="cal-wrapper" id="monthWrapper">
-        <button type="button" class="cal-trigger" onclick="toggleMonthPopup(event)">
+      <!-- ปิดใช้งานการกดเลือกเดือนที่มุมขวาบน -->
+      <div class="cal-wrapper" id="monthWrapper" style="pointer-events: none; opacity: 0.75;">
+        <button type="button" class="cal-trigger" disabled style="cursor: default;">
           <span class="cal-trigger-left">
             <span id="monthTriggerText">ม.ค.</span>
           </span>
-          <span id="monthArrow">⌄</span>
         </button>
-
-        <div class="month-popup" id="monthPopup" onclick="event.stopPropagation()">
-          <div class="month-grid" id="monthGrid"></div>
-        </div>
       </div>
     </div>
-      <div class="control-group" style="grid-column: span 2;">
+    <div class="control-group" style="grid-column: span 2;">
       <label>วันที่</label>
       <select id="daySelect" onchange="render()" style="display:none;"></select>
       <div class="cal-wrapper" id="calWrapper">
@@ -199,12 +212,22 @@
           <span id="calArrow">⌄</span>
         </button>
 
-        <div class="cal-popup" id="calPopup" onclick="event.stopPropagation()">
+        <div class="cal-popup" id="calPopup" onclick="closeMonthPopupOnly()">
           <div class="cal-header">
             <button type="button" class="cal-nav" id="calPrevM" onclick="stepCalMonth(-1)">&lt;</button>
-            <div class="cal-title" id="calMonthTitle">มกราคม</div>
+            <!-- กดชื่อเดือนตรงกลางหัวปฏิทินเพื่อเปิดป๊อปอัพ 12 เดือน -->
+            <button type="button" class="cal-title-btn" onclick="toggleMonthPopup(event)">
+              <span id="calMonthTitle">มกราคม</span>
+              <span id="calMonthDropIcon" style="font-size: 11px; opacity: 0.8;">▼</span>
+            </button>
             <button type="button" class="cal-nav" id="calNextM" onclick="stepCalMonth(1)">&gt;</button>
           </div>
+
+          <!-- ป๊อปอัพเลือก 12 เดือน (ซ้อนทับบนปฏิทิน) -->
+          <div class="month-popup" id="monthPopup" onclick="event.stopPropagation()">
+            <div class="month-grid" id="monthGrid"></div>
+          </div>
+
           <div class="cal-weekdays">
             <span>จ.</span><span>อ.</span><span>พ.</span><span>พฤ.</span><span>ศ.</span><span>ส.</span><span>อา.</span>
           </div>
@@ -219,7 +242,6 @@
       </div>
     </div>
   </div>
-
   <div class="chart-card">
     <div class="chart-header">
       <span id="chartSubtitle">● ระดับน้ำเหนือ LLW (LLW ต่ำกว่า M.S.L. 1.52 ม.)</span>
@@ -815,7 +837,8 @@ function drawChart(values, maxIdx, minIdx) {
 }
 
 init();
-  // ข้อมูลดิถีจันทร์ ปี พ.ศ. 2570 (เวลาประเทศไทย UTC+7)
+
+// ข้อมูลดิถีจันทร์ ปี พ.ศ. 2570 (เวลาประเทศไทย UTC+7)
 const lunar2027 = {
   1: { 8:['new','จันทร์ดับ'], 16:['fq','ขึ้น 8 ค่ำ'], 22:['full','จันทร์เพ็ญ'], 29:['lq','แรม 8 ค่ำ'] },
   2: { 6:['new','จันทร์ดับ'], 14:['fq','ขึ้น 8 ค่ำ'], 21:['full','จันทร์เพ็ญ'], 28:['lq','แรม 8 ค่ำ'] },
@@ -832,10 +855,12 @@ const lunar2027 = {
 };
 
 const thMonthsFull = ["","มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const thMonthsShort = ["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 let calViewMonth = 1;
 
 function toggleCalendar(e) {
   e.stopPropagation();
+  closeMonthPopupOnly();
   const popup = document.getElementById('calPopup');
   const isOpen = popup.classList.toggle('open');
   document.getElementById('calArrow').textContent = isOpen ? '⌃' : '⌄';
@@ -845,15 +870,51 @@ function toggleCalendar(e) {
   }
 }
 
-document.addEventListener('click', () => {
-  const popup = document.getElementById('calPopup');
-  if (popup) {
-    popup.classList.remove('open');
+function toggleMonthPopup(e) {
+  e.stopPropagation();
+  const popup = document.getElementById('monthPopup');
+  const isOpen = popup.classList.toggle('open');
+  document.getElementById('calMonthDropIcon').textContent = isOpen ? '▲' : '▼';
+  if (isOpen) buildMonthGrid();
+}
+
+function closeMonthPopupOnly() {
+  const mPop = document.getElementById('monthPopup');
+  if (mPop) mPop.classList.remove('open');
+  const icon = document.getElementById('calMonthDropIcon');
+  if (icon) icon.textContent = '▼';
+}
+
+function popupCloseAll() {
+  closeMonthPopupOnly();
+  const cPop = document.getElementById('calPopup');
+  if (cPop) {
+    cPop.classList.remove('open');
     document.getElementById('calArrow').textContent = '⌄';
   }
-});
+}
+
+document.addEventListener('click', popupCloseAll);
+
+function buildMonthGrid() {
+  const grid = document.getElementById('monthGrid');
+  grid.innerHTML = '';
+
+  for (let m = 1; m <= 12; m++) {
+    const cell = document.createElement('div');
+    cell.className = 'month-cell' + (m === calViewMonth ? ' selected' : '');
+    cell.textContent = thMonthsShort[m];
+    cell.onclick = () => {
+      calViewMonth = m;
+      buildCalendarGrid(m); // อัปเดตปฏิทินเป็นเดือนที่เลือกทันที
+      closeMonthPopupOnly(); // ปิดเฉพาะป๊อปอัปเดือน เพื่อให้เลือกวันที่ต่อได้
+    };
+    grid.appendChild(cell);
+  }
+}
 
 function stepCalMonth(delta) {
+  closeMonthPopupOnly();
   const next = calViewMonth + delta;
   if (next >= 1 && next <= 12) {
     calViewMonth = next;
@@ -869,8 +930,8 @@ function buildCalendarGrid(m) {
   const grid = document.getElementById('calDaysGrid');
   grid.innerHTML = '';
 
-  const firstDay = new Date(2027, m - 1, 1).getDay(); // 0=อา, 1=จ ... 6=ส
-  const offset = (firstDay === 0) ? 6 : firstDay - 1; // ปรับให้เริ่มวันจันทร์ (จ.=0)
+  const firstDay = new Date(2027, m - 1, 1).getDay();
+  const offset = (firstDay === 0) ? 6 : firstDay - 1;
   const daysInMonth = new Date(2027, m, 0).getDate();
 
   const activeM = parseInt(document.getElementById('monthSelect').value, 10);
@@ -891,8 +952,8 @@ function buildCalendarGrid(m) {
       : '';
     const cell = document.createElement('div');
     cell.className = 'cal-cell' +
-  (isSelected ? ' selected' : '') +
-  (lunar ? ' has-lunar lunar-' + lunar[0] : '');
+      (isSelected ? ' selected' : '') +
+      (lunar ? ' has-lunar lunar-' + lunar[0] : '');
     cell.innerHTML = `<div class="cal-num">${d}</div>${lunarHtml}`;
     cell.onclick = () => selectCalendarDate(m, d);
     grid.appendChild(cell);
@@ -910,64 +971,10 @@ function selectCalendarDate(m, d) {
   dSel.value = String(isZeroIdx ? d - 1 : d);
   if (typeof render === 'function') render();
 
-  document.getElementById('calPopup').classList.remove('open');
-  document.getElementById('calArrow').textContent = '⌄';
+  popupCloseAll();
 }
 
-// ซิงก์ข้อความบนปุ่มปฏิทินทุกครั้งที่มีการเปลี่ยนวัน
-const _origRender = window.render;
-window.render = function() {
-  if (typeof _origRender === 'function') _origRender.apply(this, arguments);
-  const bottomText = document.getElementById('bottomDate')?.textContent;
-  if (bottomText) document.getElementById('calTriggerText').textContent = bottomText;
-};
-window.addEventListener('DOMContentLoaded', () => {
-  const bottomText = document.getElementById('bottomDate')?.textContent;
-  if (bottomText) document.getElementById('calTriggerText').textContent = bottomText;
-});
-  const thMonthsShort = ["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
-
-function toggleMonthPopup(e) {
-  e.stopPropagation();
-  // ปิดป๊อปอัปปฏิทินถ้าเปิดค้างอยู่
-  const calPop = document.getElementById('calPopup');
-  if (calPop) { calPop.classList.remove('open'); document.getElementById('calArrow').textContent = '⌄'; }
-
-  const popup = document.getElementById('monthPopup');
-  const isOpen = popup.classList.toggle('open');
-  document.getElementById('monthArrow').textContent = isOpen ? '⌃' : '⌄';
-  if (isOpen) buildMonthGrid();
-}
-
-function buildMonthGrid() {
-  const grid = document.getElementById('monthGrid');
-  grid.innerHTML = '';
-  const activeM = parseInt(document.getElementById('monthSelect').value, 10) || 1;
-
-  for (let m = 1; m <= 12; m++) {
-    const cell = document.createElement('div');
-    cell.className = 'month-cell' + (m === activeM ? ' selected' : '');
-    cell.textContent = thMonthsShort[m];
-    cell.onclick = () => {
-      const mSel = document.getElementById('monthSelect');
-      mSel.value = String(m);
-      if (typeof onMonthChange === 'function') onMonthChange();
-      popupCloseAll();
-    };
-    grid.appendChild(cell);
-  }
-}
-
-function popupCloseAll() {
-  const mPop = document.getElementById('monthPopup');
-  if (mPop) { mPop.classList.remove('open'); document.getElementById('monthArrow').textContent = '⌄'; }
-  const cPop = document.getElementById('calPopup');
-  if (cPop) { cPop.classList.remove('open'); document.getElementById('calArrow').textContent = '⌄'; }
-}
-
-document.addEventListener('click', popupCloseAll);
-
-// ปรับให้ปุ่มเลือกเดือน ปุ่มวันที่ แถบล่าง และหัวปฏิทินไม่แสดงปี
+// ซิงก์ข้อความบนปุ่มเดือนมุมขวาบน ปุ่มวันที่ และแถบล่างให้ตรงกันเสมอ
 const _origRenderMonth = window.render;
 window.render = function() {
   if (typeof _origRenderMonth === 'function') _origRenderMonth.apply(this, arguments);
@@ -983,18 +990,7 @@ window.render = function() {
     if (calText) calText.textContent = cleanDate;
   }
 };
-
-// ปรับหัวปฏิทินให้เหลือแค่ชื่อเดือน (ไม่มีปี)
-const _origBuildCal = window.buildCalendarGrid;
-if (typeof _origBuildCal === 'function') {
-  window.buildCalendarGrid = function(m) {
-    _origBuildCal.apply(this, arguments);
-    const titleEl = document.getElementById('calMonthTitle');
-    if (titleEl && typeof thMonthsFull !== 'undefined') {
-      titleEl.textContent = thMonthsFull[m];
-    }
-  };
-}
+window.render();
 </script>
 </body>
 </html>
