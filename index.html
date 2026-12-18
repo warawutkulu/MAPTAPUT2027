@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ตารางน้ำขึ้น-น้ำลง สถานีมาบตาพุด 2570</title>
+  <title>มาตราน้ำในน่านน้ำไทย พ.ศ.2570</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="shortcut icon" type="image/png" href="icon.png">
@@ -279,7 +279,7 @@
   </div>
   <div class="chart-card">
     <div class="chart-header">
-      <span id="chartSubtitle">● ระดับน้ำเหนือ LLW (LLW ต่ำกว่า M.S.L. 1.52 ม.)</span>
+      <span id="chartSubtitle">● ระดับน้ำ L'LW (L'LW ต่ำกว่า M.S.L. 1.52 ม.)</span>
       <span id="chartLegend"></span>
     </div>
     <div class="chart-wrap">
@@ -785,7 +785,7 @@ function render() {
   document.getElementById('minTime').textContent = fmtTime(minIdx);
 
   document.getElementById('chartSubtitle').textContent = datum === 'LLW'
-    ? '● ระดับน้ำเหนือ LLW (LLW ต่ำกว่า M.S.L. 1.52 ม.)'
+    ? '● ระดับน้ำ L'LW (L'LW ต่ำกว่า M.S.L. 1.52 ม.)'
     : '● ระดับน้ำเทียบระดับทะเลปานกลาง (M.S.L. = 0.00 ม.)';
   document.getElementById('chartLegend').innerHTML =
     `<span style="color:#38bdf8">● สูงสุด ${maxV.toFixed(2)} ม. (${fmtTime(maxIdx)})</span> &nbsp; <span style="color:#fb923c">● ต่ำสุด ${minV.toFixed(2)} ม. (${fmtTime(minIdx)})</span>`;
