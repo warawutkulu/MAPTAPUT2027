@@ -785,7 +785,7 @@ function render() {
   document.getElementById('minTime').textContent = fmtTime(minIdx);
 
   document.getElementById('chartSubtitle').textContent = datum === 'LLW'
-    ? '● ระดับน้ำ L'LW (L'LW ต่ำกว่า M.S.L. 1.52 ม.)'
+    ? '● ระดับน้ำเหนือ LLW (LLW ต่ำกว่า M.S.L. 1.52 ม.)'
     : '● ระดับน้ำเทียบระดับทะเลปานกลาง (M.S.L. = 0.00 ม.)';
   document.getElementById('chartLegend').innerHTML =
     `<span style="color:#38bdf8">● สูงสุด ${maxV.toFixed(2)} ม. (${fmtTime(maxIdx)})</span> &nbsp; <span style="color:#fb923c">● ต่ำสุด ${minV.toFixed(2)} ม. (${fmtTime(minIdx)})</span>`;
