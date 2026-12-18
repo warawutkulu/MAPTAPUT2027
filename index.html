@@ -242,16 +242,21 @@
           <span id="calArrow">⌄</span>
         </button>
 
-        <div class="cal-popup" id="calPopup" onclick="closeMonthPopupOnly()">
+                <div class="cal-popup" id="calPopup" onclick="event.stopPropagation()">
           <div class="cal-header">
-            <button type="button" class="cal-nav" id="calPrevM" onclick="stepCalMonth(-1)">&lt;</button>
-            <!-- กดชื่อเดือนตรงกลางหัวปฏิทินเพื่อเปิดป๊อปอัพ 12 เดือน -->
+            <!-- 1. ปุ่มเลื่อนเดือนซ้าย -->
+            <button type="button" class="cal-nav" id="calPrevM" onclick="stepCalMonth(-1, event)">&lt;</button>
+            
+            <!-- 2. ปุ่มชื่อเดือนตรงกลาง (กดเปิดป๊อปอัพ 12 เดือน) -->
             <button type="button" class="cal-title-btn" onclick="toggleMonthPopup(event)">
               <span id="calMonthTitle">มกราคม</span>
               <span id="calMonthDropIcon" style="font-size: 11px; opacity: 0.8;">▼</span>
             </button>
-            <button type="button" class="cal-nav" id="calNextM" onclick="stepCalMonth(1)">&gt;</button>
+            
+            <!-- 3. ปุ่มเลื่อนเดือนขวา -->
+            <button type="button" class="cal-nav" id="calNextM" onclick="stepCalMonth(1, event)">&gt;</button>
           </div>
+
 
           <!-- ป๊อปอัพเลือก 12 เดือน (ซ้อนทับบนปฏิทิน) -->
           <div class="month-popup" id="monthPopup" onclick="event.stopPropagation()">
@@ -992,19 +997,20 @@ function buildMonthGrid() {
   }
 }
 
-function stepCalMonth(delta) {
-  closeMonthPopupOnly();
-  const next = calViewMonth + delta;
-  if (next >= 1 && next <= 12) {
-    calViewMonth = next;
-    buildCalendarGrid(calViewMonth);
-  }
+function stepCalMonth(delta, e) {
+  if (e) e.stopPropagation();
+  closeMonthPopupOnly(); // ปิดป๊อปอัพ 12 เดือน (ถ้าเปิดค้างอยู่)
+  calViewMonth += delta;
+  if (calViewMonth < 1) calViewMonth = 12;
+  if (calViewMonth > 12) calViewMonth = 1;
+  buildCalendarGrid(calViewMonth);
+}
 }
 
 function buildCalendarGrid(m) {
   document.getElementById('calMonthTitle').textContent = thMonthsFull[m];
-  document.getElementById('calPrevM').disabled = (m <= 1);
-  document.getElementById('calNextM').disabled = (m >= 12);
+  document.getElementById('calPrevM').disabled = false;
+  document.getElementById('calNextM').disabled = false;
 
   const grid = document.getElementById('calDaysGrid');
   grid.innerHTML = '';
