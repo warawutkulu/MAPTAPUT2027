@@ -178,7 +178,7 @@
   <div style="font-size: 18px; font-weight: 700; color: #f8fafc; margin-bottom: 4px;">
     มาตราน้ำในน่านน้ำไทย พ.ศ.2570
   </div>
-  <div class="header-title" id="topHeader">สถานีมาบตาพุด • วันศุกร์ที่ 1 มกราคม (LLW)</div>
+    <div class="header-title" id="topHeader">ข้อมูลจาก กรมอุทกศาสตร์ กองทัพเรือ</div>
 
     <div class="summary-grid">
     <div class="card-high">
@@ -771,7 +771,6 @@ function render() {
   const dateObj = new Date(2027, m - 1, d);
   const fullDateStr = `วัน${dayNames[dateObj.getDay()]}ที่ ${d} ${monthNames[m-1]}`;
 
-  document.getElementById('topHeader').textContent = `สถานีมาบตาพุด • ${fullDateStr} (${datum === 'LLW' ? 'LLW' : 'M.S.L.'})`;
   document.getElementById('bottomDate').textContent = fullDateStr;
 
   const maxV = Math.max(...values);
@@ -1070,10 +1069,6 @@ window.render = function() {
     const calText = document.getElementById('calTriggerText');
     if (calText) calText.textContent = cleanDate;
 
-    const topHeader = document.getElementById('topHeader');
-    if (topHeader) {
-      topHeader.textContent = `${currentStation.name} • ${cleanDate} (${datum === 'LLW' ? 'LLW' : 'M.S.L.'})`;
-    }
   }
 };
 window.render();
