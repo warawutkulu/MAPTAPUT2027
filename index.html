@@ -1099,7 +1099,15 @@ const dayNames = ["อาทิตย์","จันทร์","อังคา�
 let datum = 'LLW';
 let chart = null;
 
-
+// ====== รายชื่อสถานี (เพิ่มสถานีใหม่ในอนาคตได้ที่นี่) ======
+const stations = [
+  { id: 'maptaphut', name: 'สถานีมาบตาพุด', mslOffset: 1.52, active: true },
+  { id: 'paknamrayong', name: 'สถานีปากน้ำระยอง', mslOffset: 1.52, active: true },
+  // { id: 'sattahip', name: 'สถานีสัตหีบ', mslOffset: 1.45, active: true },
+  { id: 'coming_soon', name: '+ เพิ่มสถานีอื่น (เร็วๆ นี้)', mslOffset: 1.52, active: false }
+];
+let currentStation = stations[0];
+  
 function getActiveTideData() {
   return (typeof currentStation !== 'undefined' && allStationsData[currentStation.id])
     ? allStationsData[currentStation.id]
@@ -1307,14 +1315,6 @@ const thMonthsFull = ["","มกราคม","กุมภาพันธ์","
 const thMonthsShort = ["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 let calViewMonth = 1;
 
-// ====== รายชื่อสถานี (เพิ่มสถานีใหม่ในอนาคตได้ที่นี่) ======
-const stations = [
-  { id: 'maptaphut', name: 'สถานีมาบตาพุด', mslOffset: 1.52, active: true },
-  { id: 'paknamrayong', name: 'สถานีปากน้ำระยอง', mslOffset: 1.52, active: true },
-  // { id: 'sattahip', name: 'สถานีสัตหีบ', mslOffset: 1.45, active: true },
-  { id: 'coming_soon', name: '+ เพิ่มสถานีอื่น (เร็วๆ นี้)', mslOffset: 1.52, active: false }
-];
-let currentStation = stations[0];
 
 function toggleStationPopup(e) {
   e.stopPropagation();
