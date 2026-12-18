@@ -148,6 +148,29 @@
     .month-cell.selected {
       background: #bae6fd; color: #0f172a; border-color: #bae6fd;
     }
+        /* สไตล์ป๊อปอัปเลือกสถานี (มุมขวาบน) */
+    .station-popup {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px);
+      width: 240px; max-width: 85vw; background: #1e222b;
+      border: 1px solid #3b4252; border-radius: 14px;
+      padding: 8px; box-shadow: 0 12px 32px rgba(0,0,0,0.75); z-index: 1005;
+    }
+    .station-popup.open { display: block; }
+    .station-list { display: flex; flex-direction: column; gap: 6px; }
+    .station-item {
+      background: #262b36; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      text-align: left; cursor: pointer; transition: 0.15s;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .station-item:hover { background: #313746; }
+    .station-item.selected {
+      background: #bae6fd; color: #0f172a; border-color: #bae6fd;
+    }
+    .station-item.disabled {
+      opacity: 0.45; cursor: not-allowed;
+    }
+
   </style>
 </head>
 <body>
@@ -186,16 +209,23 @@
         <button class="toggle-btn" id="btnMSL" onclick="setDatum('MSL')">M.S.L.</button>
       </div>
     </div>
-    <div class="control-group">
-      <label>เดือน</label>
+        <div class="control-group">
+      <label>สถานี</label>
+      <!-- ซ่อน select เดือนเดิมไว้ให้ระบบปฏิทินทำงานต่อ -->
       <select id="monthSelect" onchange="onMonthChange()" style="display:none;"></select>
-      <!-- ปิดใช้งานการกดเลือกเดือนที่มุมขวาบน -->
-      <div class="cal-wrapper" id="monthWrapper" style="pointer-events: none; opacity: 0.75;">
-        <button type="button" class="cal-trigger" disabled style="cursor: default;">
+      
+      <!-- ปุ่มเลือกสถานี + ป๊อปอัพ -->
+      <div class="cal-wrapper" id="stationWrapper">
+        <button type="button" class="cal-trigger" onclick="toggleStationPopup(event)">
           <span class="cal-trigger-left">
-            <span id="monthTriggerText">ม.ค.</span>
+            <span id="stationTriggerText">สถานีมาบตาพุด</span>
           </span>
+          <span id="stationArrow">⌄</span>
         </button>
+
+        <div class="station-popup" id="stationPopup" onclick="event.stopPropagation()">
+          <div class="station-list" id="stationList"></div>
+        </div>
       </div>
     </div>
     <div class="control-group" style="grid-column: span 2;">
@@ -858,9 +888,53 @@ const thMonthsFull = ["","มกราคม","กุมภาพันธ์","
 const thMonthsShort = ["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 let calViewMonth = 1;
 
-function toggleCalendar(e) {
+// ====== รายชื่อสถานี (เพิ่มสถานีใหม่ในอนาคตได้ที่นี่) ======
+const stations = [
+  { id: 'maptaphut', name: 'สถานีมาบตาพุด', mslOffset: 1.52, active: true },
+  // ตัวอย่างการเพิ่มสถานีในอนาคต:
+  // { id: 'sattahip', name: 'สถานีสัตหีบ', mslOffset: 1.45, active: true },
+  { id: 'coming_soon', name: '+ เพิ่มสถานีอื่น (เร็วๆ นี้)', mslOffset: 1.52, active: false }
+];
+let currentStation = stations[0];
+
+function toggleStationPopup(e) {
   e.stopPropagation();
   closeMonthPopupOnly();
+  const cPop = document.getElementById('calPopup');
+  if (cPop) { cPop.classList.remove('open'); document.getElementById('calArrow').textContent = '⌄'; }
+
+  const popup = document.getElementById('stationPopup');
+  const isOpen = popup.classList.toggle('open');
+  document.getElementById('stationArrow').textContent = isOpen ? '⌃' : '⌄';
+  if (isOpen) buildStationList();
+}
+
+function buildStationList() {
+  const list = document.getElementById('stationList');
+  list.innerHTML = '';
+
+  stations.forEach(st => {
+    const item = document.createElement('div');
+    item.className = 'station-item' +
+      (st.id === currentStation.id ? ' selected' : '') +
+      (!st.active ? ' disabled' : '');
+    item.innerHTML = `<span>${st.name}</span>${st.id === currentStation.id ? '<span>✓</span>' : ''}`;
+    
+    if (st.active) {
+      item.onclick = () => {
+        currentStation = st;
+        document.getElementById('stationTriggerText').textContent = st.name;
+        popupCloseAll();
+        if (typeof render === 'function') render();
+      };
+    }
+    list.appendChild(item);
+  });
+}
+
+function toggleCalendar(e) {
+  e.stopPropagation();
+  popupCloseAll();
   const popup = document.getElementById('calPopup');
   const isOpen = popup.classList.toggle('open');
   document.getElementById('calArrow').textContent = isOpen ? '⌃' : '⌄';
@@ -892,6 +966,11 @@ function popupCloseAll() {
     cPop.classList.remove('open');
     document.getElementById('calArrow').textContent = '⌄';
   }
+  const sPop = document.getElementById('stationPopup');
+  if (sPop) {
+    sPop.classList.remove('open');
+    document.getElementById('stationArrow').textContent = '⌄';
+  }
 }
 
 document.addEventListener('click', popupCloseAll);
@@ -906,8 +985,8 @@ function buildMonthGrid() {
     cell.textContent = thMonthsShort[m];
     cell.onclick = () => {
       calViewMonth = m;
-      buildCalendarGrid(m); // อัปเดตปฏิทินเป็นเดือนที่เลือกทันที
-      closeMonthPopupOnly(); // ปิดเฉพาะป๊อปอัปเดือน เพื่อให้เลือกวันที่ต่อได้
+      buildCalendarGrid(m);
+      closeMonthPopupOnly();
     };
     grid.appendChild(cell);
   }
@@ -974,13 +1053,10 @@ function selectCalendarDate(m, d) {
   popupCloseAll();
 }
 
-// ซิงก์ข้อความบนปุ่มเดือนมุมขวาบน ปุ่มวันที่ และแถบล่างให้ตรงกันเสมอ
-const _origRenderMonth = window.render;
+// ซิงก์ชื่อสถานีและวันที่บนหน้าจอให้ตรงกันเสมอ
+const _origRenderStation = window.render;
 window.render = function() {
-  if (typeof _origRenderMonth === 'function') _origRenderMonth.apply(this, arguments);
-  const m = parseInt(document.getElementById('monthSelect')?.value, 10) || 1;
-  const mText = document.getElementById('monthTriggerText');
-  if (mText) mText.textContent = thMonthsShort[m];
+  if (typeof _origRenderStation === 'function') _origRenderStation.apply(this, arguments);
 
   const bottomEl = document.getElementById('bottomDate');
   if (bottomEl) {
@@ -988,6 +1064,11 @@ window.render = function() {
     bottomEl.textContent = cleanDate;
     const calText = document.getElementById('calTriggerText');
     if (calText) calText.textContent = cleanDate;
+
+    const topHeader = document.getElementById('topHeader');
+    if (topHeader) {
+      topHeader.textContent = `${currentStation.name} • ${cleanDate} (${datum === 'LLW' ? 'LLW' : 'M.S.L.'})`;
+    }
   }
 };
 window.render();
